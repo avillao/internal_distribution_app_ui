@@ -5,12 +5,17 @@ import { useEffect, useState } from "react";
 import type { Artifact, ArtifactBranch, ArtifactPlatform, CatalogApplication } from "../models/catalog";
 import { fetchLatestArtifact } from "../services/catalogClient";
 import useStore from "@/shared/hooks/useStore";
-import { getAccessibleBranches, hasApplicationPermission, type BranchPermission } from "@/shared/utils/roles";
+import { getAccessibleBranches, hasApplicationPermission } from "@/shared/utils/roles";
 import Styles from "../styles/application-detail.module.css";
 
 const platformLabels: Record<ArtifactPlatform, string> = {
     android: "Android",
     ios: "iOS",
+};
+
+const branchLabels: Record<ArtifactBranch, string> = {
+    qa: "QA",
+    prd: "Prod",
 };
 
 function getInitials(name: string) {
@@ -21,19 +26,15 @@ function getPlatformIcon(platform: ArtifactPlatform) {
     return platform === "android" ? "bi-android2" : "bi-apple";
 }
 
-function branchToPermission(branch: ArtifactBranch): BranchPermission {
-    return branch === "prod" ? "prd" : "qa";
-}
-
 export default function ApplicationDetail({ application }: { application: CatalogApplication }) {
     const roles = useStore((state) => state.roles);
-    const accessibleBranches = getAccessibleBranches(roles, application.applicationCode).map((branch) => (branch === "prd" ? "prod" : branch)) as ArtifactBranch[];
-    const filteredBranches = accessibleBranches.filter((branch) => application.branches.includes(branch as ArtifactBranch));
+    const accessibleBranches = getAccessibleBranches(roles, application.applicationCode);
+    const filteredBranches = accessibleBranches.filter((branch) => application.branches.includes(branch));
     const branches = filteredBranches.length > 0 ? filteredBranches : application.branches;
     const availablePlatforms = application.platforms;
     const initialPlatform = availablePlatforms.includes("android") ? "android" : availablePlatforms[0];
     const [platform, setPlatform] = useState<ArtifactPlatform>(initialPlatform);
-    const [branch, setBranch] = useState<ArtifactBranch>(branches.includes("prod") ? "prod" : branches[0]);
+    const [branch, setBranch] = useState<ArtifactBranch>(branches.includes("prd") ? "prd" : branches[0]);
     const [selectedArtifact, setSelectedArtifact] = useState<Artifact | null>(null);
     const [loadingArtifact, setLoadingArtifact] = useState(false);
     const [artifactError, setArtifactError] = useState<string | undefined>(undefined);
@@ -42,10 +43,9 @@ export default function ApplicationDetail({ application }: { application: Catalo
     function changePlatform(nextPlatform: ArtifactPlatform) {
         setPlatform(nextPlatform);
         const nextBranches = getAccessibleBranches(roles, application.applicationCode)
-            .map((b) => (b === "prd" ? "prod" : (b as ArtifactBranch)))
             .filter((b) => application.branches.includes(b));
         const fallbackBranches = nextBranches.length > 0 ? nextBranches : application.branches;
-        setBranch(fallbackBranches.includes("prod") ? "prod" : (fallbackBranches[0] as ArtifactBranch));
+        setBranch(fallbackBranches.includes("prd") ? "prd" : fallbackBranches[0]);
     }
 
     useEffect(() => {
@@ -57,8 +57,7 @@ export default function ApplicationDetail({ application }: { application: Catalo
             setLoadingArtifact(false);
             return;
         }
-        const permissionBranch = branchToPermission(branch);
-        if (!hasApplicationPermission(roles, application.applicationCode, permissionBranch)) {
+        if (!hasApplicationPermission(roles, application.applicationCode, branch)) {
             setArtifactError("No tienes permisos para consultar este artefacto");
             setLoadingArtifact(false);
             return;
@@ -125,7 +124,7 @@ export default function ApplicationDetail({ application }: { application: Catalo
                         <label className={Styles.branchSelect}>
                             <span>02 / RAMA</span>
                             <select value={branch} onChange={(event) => setBranch(event.target.value as typeof branch)}>
-                                {branches.map((item) => <option key={item} value={item}>{item.toUpperCase()}</option>)}
+                                {branches.map((item) => <option key={item} value={item}>{branchLabels[item]}</option>)}
                             </select>
                             <i className="bi bi-chevron-down" aria-hidden="true" />
                         </label>
@@ -142,7 +141,7 @@ export default function ApplicationDetail({ application }: { application: Catalo
                                     : artifactError
                                         ? artifactError
                                         : selectedArtifact
-                                            ? `${platformLabels[selectedArtifact.platform]} · rama ${selectedArtifact.branch}`
+                                            ? `${platformLabels[selectedArtifact.platform]} · rama ${branchLabels[selectedArtifact.branch]}`
                                             : "No hay un artifact para esta combinación"}
                             </span>
                         </div>

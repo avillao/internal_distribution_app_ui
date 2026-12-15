@@ -1,5 +1,5 @@
 export type ArtifactPlatform = "android" | "ios";
-export type ArtifactBranch = "dev" | "qa" | "prod";
+export type ArtifactBranch = "qa" | "prd";
 
 export interface Application {
     applicationCode: string;

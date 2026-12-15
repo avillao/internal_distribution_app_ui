@@ -1,6 +1,8 @@
 "use client";
 
 import useStore from "@/shared/hooks/useStore";
+import { isAdmin as isAdminRole, isCatalogUser } from "@/shared/utils/session";
+import useAuth from "@/features/auth/hooks/useAuth";
 import Styles from "@/shared/styles/dashboard/dashboard.header.module.css";
 import Link from "next/link";
 import { usePathname } from 'next/navigation';
@@ -10,8 +12,9 @@ export default function DashboardHeader () {
     const roles = useStore((state)=>state.roles);
     const pathname = usePathname();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const isAdmin = roles.includes("admin");
-    const isClient = roles.some((role) => role.startsWith("user_"));
+    const { logout, isLoading: isLoggingOut } = useAuth();
+    const isAdmin = isAdminRole(roles);
+    const isClient = isCatalogUser(roles);
 
     return (
         <header className={Styles.headerContainer}>
@@ -40,6 +43,9 @@ export default function DashboardHeader () {
                     </button>
                     <button className={Styles.profileButton} type="button" aria-label="Abrir perfil">
                         <i className="bi bi-person" aria-hidden="true"></i>
+                    </button>
+                    <button className={Styles.iconButton} type="button" aria-label="Cerrar sesión" title="Cerrar sesión" onClick={logout} disabled={isLoggingOut}>
+                        <i className="bi bi-box-arrow-right" aria-hidden="true"></i>
                     </button>
                     <button className={Styles.menuButton} type="button" aria-label="Abrir navegación" aria-expanded={isMobileMenuOpen} onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
                         <i className={`bi ${isMobileMenuOpen ? "bi-x-lg" : "bi-list"}`} aria-hidden="true"></i>

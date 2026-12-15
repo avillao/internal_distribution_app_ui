@@ -151,7 +151,7 @@ export default function ApplicationForm({ mode, application, applicationCode }: 
                         placeholder="inventory_service"
                         autoComplete="off"
                         value={createValues.applicationCode}
-                        onChange={(event) => setCreateValues((prev) => ({ ...prev, applicationCode: event.target.value }))}
+                        onChange={(event) => setCreateValues((prev) => ({ ...prev, applicationCode: event.target.value.toLowerCase() }))}
                       />
                       <span className={styles.hint}>Letras, números y guion bajo. Debe iniciar con letra.</span>
                     </div>

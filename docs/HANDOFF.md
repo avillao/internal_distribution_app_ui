@@ -1,6 +1,8 @@
 # Handoff — Pantallas de administración de Aplicaciones
 
-Resumen del trabajo realizado en esta sesión para que otro agente pueda continuar sin contexto previo.
+Bitácora del trabajo de un agente anterior sobre las pantallas de administración. Se conserva como historial; el contexto vigente está en `CLAUDE.md` y, si algo aquí contradice al código, manda el código.
+
+> Actualizado 2026-12-14: logout, refresh automático, branch `prd` de punta a punta, `artifactId` devuelto al crear, renderizado solo cliente y sidebar sin "Permisos".
 
 ## Contexto del proyecto
 
@@ -9,7 +11,6 @@ Resumen del trabajo realizado en esta sesión para que otro agente pueda continu
 - Backend en `http://localhost:53400` (`NEXT_PUBLIC_AUTH_BASE_URL`). Swagger en `/api-docs`.
 - Cliente HTTP: `src/shared/api/clients/authClient.ts` (axios con `withCredentials`).
 - Respuestas del backend envueltas en `ResponseDTO<T>`: `{ message, status, error: boolean, data }`.
-- Rama actual: `feat/admin-pages`.
 - No hay tests ni linter. Verificación: `npx tsc --noEmit` y `npx next build`.
 
 ## Objetivo de la sesión
@@ -36,7 +37,7 @@ interface ResponseDTO<T> {
 - Los clientes deben revisar `error === true` y lanzar `Error(message)`; ver `bffData()` en `src/features/*/services/*Client.ts`.
 - Seguridad declarada en OpenAPI: `bearer-key` (HTTP bearer, JWT). El frontend usa cookies (`withCredentials: true`), no adjunta el header manualmente.
 - Cliente axios compartido: `src/shared/api/clients/authClient.ts` → `createHttpClient(baseURL)` con `withCredentials: true`.
-- El interceptor 401/refresh está **comentado** en `src/shared/api/core/httpClient.ts`.
+- `src/shared/api/core/httpClient.ts` tiene un interceptor que ante un 401 llama una vez a `/auth/refresh` y reintenta la petición; si el refresh falla, redirige a `/login`.
 
 ### Endpoints de autenticación
 
@@ -49,9 +50,8 @@ interface ResponseDTO<T> {
 Notas:
 - `authService.login()` envía `URLSearchParams` como body (`application/x-www-form-urlencoded`); el swagger documenta `LoginDTO` como query (`body` in query). Verificar contra el backend real si falla.
 - `AuthService` usa un patrón singleton basado en prototipo (`AuthService.prototype.getInstance()`), poco convencional. Instanciarlo así en hooks/servicios.
-- `authService.logout()` está vacío (la llamada a `clearTokens()` está comentada).
-- `src/shared/api/core/tokenStorage.ts` usa `sessionStorage` para los tokens (`access_token`, `refresh_token`, `expires_at`), pero `clearTokens()` llama `cookieStore.delete()` (API de servidor de Next.js) y fallaría en cliente. Está sin uso actualmente.
-- `src/proxy.ts` es código muerto (no hay `middleware.ts`); no importar ni modificar.
+- `authService.logout()` llama `POST /auth/logout`; el BFF cierra la sesión en Keycloak y borra las cookies. El header tiene el botón "Cerrar sesión".
+- `src/proxy.ts` está activo (Next 16 lo usa en lugar de `middleware.ts`): redirige `/dashboard/*` a `/login` sin cookie `access_token`.
 
 ### Endpoints de administración de aplicaciones
 
@@ -83,7 +83,7 @@ Notas:
 | `GET` | `/api/application/{application_code}/detail` | `ResponseDTO<ApplicationDetail>` |
 | `GET` | `/api/application/{resourceApplicationCode}/artifact/latest` | `ResponseDTO<ArtifactInfoDTO>` |
 
-`ApplicationDetail` añade `branches: ("qa"|"prod")[]` y `platforms: ("android"|"ios")[]`. Es la fuente natural para conocer plataformas/branches reales de una app (hoy solo se usa en el catálogo, no en admin).
+`ApplicationDetail` añade `branches: ("qa"|"prd")[]` y `platforms: ("android"|"ios")[]`. Es la fuente natural para conocer plataformas/branches reales de una app (hoy solo se usa en el catálogo, no en admin).
 
 ### Modelos / DTOs usados
 
@@ -116,7 +116,7 @@ Notas:
 ```ts
 { resourceApplicationCode, artifactId, applicationCode, version, branch, platform, enabled, created, updated, binaryDetail? }
 ```
-- `branch`: backend usa `qa` | `prd` (el catálogo normaliza `prd` -> `prod`).
+- `branch`: `qa` | `prd` en todo el contrato (JSON, roles y `resourceApplicationCode`).
 - `platform`: `android` | `ios`.
 - `resourceApplicationCode` tiene formato `{applicationCode}.{platform}.{branch}` (ej. `gdn_interno.android.qa`).
 - `binaryDetail`: `{ filename, type, filesize, keypath, url }`.
@@ -130,7 +130,7 @@ Notas:
   ```ts
   { username: string; name: string; email: string; roles: string[] }
   ```
-  El frontend **no decodifica el JWT** para roles en el flujo actual: `useAuth().me()` llama `/auth/me` y usa `user.roles` directamente. (El JWT contiene `resource_access["internal_distribution_app"].roles` según `AGENTS.md`; `AuthToken` en `models/login.ts` lo tipa, pero no se usa en el flujo.)
+  El frontend **no decodifica el JWT** para roles en el flujo actual: `useAuth().me()` llama `/auth/me` y usa `user.roles` directamente. (El JWT contiene los roles en `resource_access["<client_id>"].roles`; `AuthToken` en `models/login.ts` lo tipa, pero no se usa en el flujo.)
 - Store global Zustand en `src/shared/hooks/useStore.ts`:
   ```ts
   { username?, name?, email?, isAuthenticated, roles: string[], setUserData, setIsAuthenticated, setRoles }
@@ -141,13 +141,13 @@ Notas:
 
 1. `login/body.tsx` (Formik) llama `login(username, password, "/dashboard")`.
 2. `useAuth().login()`:
-   - `logout()` previo.
+   - Limpia la sesión local previa (`clearSession()`).
    - `authService.login()` → `POST /auth/login`.
    - `setIsAuthenticated(true)`.
    - `router.push("/dashboard")`.
 3. `AuthHydrator` (envuelve el contenido en `src/app/dashboard/layout.tsx`) llama `me()` → `GET /auth/me` cuando `sessionStatus === "idle"` (tras login o recarga) y guarda usuario, roles e `isAuthenticated`. Hasta `ready` muestra "Cargando sesión..."; si falla → `/login`.
 4. `/dashboard` redirige con `getHomePath(roles)` (`src/shared/utils/session.ts`): `admin` → `/dashboard/admin` (que a su vez redirige a aplicaciones), `user_*` → `/dashboard/catalogo`, si no → `/login`.
-5. Guardas de cliente en `AdminDashboardShell`: `/dashboard/admin/*` exige `admin`; `/dashboard/catalogo/*` exige algún `user_*`. Si no, → `/dashboard`.
+5. Guardas de cliente en `AdminDashboardShell`: `/dashboard/admin/*` exige `admin`; `/dashboard/catalogo/*` exige `user_qa` o `user_prd`. Si no, → `/dashboard`.
 
 ### Convenciones de roles
 
@@ -230,18 +230,18 @@ Notas:
 
 ## Limitaciones conocidas / pendientes
 
-1. **Últimas versiones por branch**: la API de artefactos requiere `resourceApplicationCode` completo (`{code}.{platform}.{branch}`). El hook `useAdminApplicationArtifacts` intenta combinaciones fijas (`android/ios` × `qa/prd/dev`) con `Promise.allSettled`. Esto es una aproximación:
+1. **Últimas versiones por branch**: la API de artefactos requiere `resourceApplicationCode` completo (`{code}.{platform}.{branch}`). El hook `useAdminApplicationArtifacts` consulta las 4 combinaciones (`android/ios` × `qa/prd`) con `Promise.allSettled`. Es correcto porque el BFF crea siempre esas 4 combinaciones para cada Application. Notas históricas:
    - No conoce las plataformas/branches reales de cada app (el detalle público `ApplicationDetail` las expone, pero es endpoint no-admin).
    - El listado admin no incluye un "último artefacto" por branch; solo por `resourceApplicationCode`.
    - **Mejorar**: obtener plataformas/branches reales y agrupar por branch + platform (mostrar por branch y, si aplica, separar Android/iOS). El usuario lo mencionó explícitamente como ajuste futuro.
 2. **Artefactos**: implementados en `src/features/admin-artifacts/` (ver sección siguiente). Restricciones del BFF:
-   - `POST /api/admin/artifact` crea el artefacto con `enabled=false` y **no devuelve el `artifactId`**; el front lo resuelve listando el `resourceApplicationCode` y buscando por versión.
+   - `POST /api/admin/artifact` crea el artefacto con `enabled=false` y devuelve el `artifactId` en `data`.
    - La versión debe ser mayor (comparación numérica por segmento) que la última del mismo `resourceApplicationCode`, incluidas las deshabilitadas.
    - No existe edición de metadatos ni forma de deshabilitar un artefacto. La única modificación es subir/reemplazar el binario, que pone `enabled=true`.
    - Binario: `.apk`/`.ipa` (`application/vnd.android.package-archive`, `application/x-itunes-ipa` u `octet-stream`), máx. 200MB.
 3. **Sesión tras recarga**: resuelto. `AuthHydrator` llama a `/auth/me` en cada carga completa y el contenido del dashboard espera a `sessionStatus === "ready"`. Los guards por rol están en `AdminDashboardShell`.
 4. **Dashboard raíz `/dashboard/admin`**: redirige a `/dashboard/admin/aplicaciones` mientras no exista una landing.
-5. **Sección del sidebar** `Permisos` apunta a una ruta que aún no existe (404).
+5. **Sección del sidebar** `Permisos`: se quitó hasta que exista la funcionalidad en el BFF.
 
 ## Verificación realizada
 
@@ -250,7 +250,7 @@ Notas:
 
 ## Cómo continuar
 
-1. Leer `AGENTS.md` y `docs/STYLE_GUIDE.md`.
+1. Leer `CLAUDE.md` y `docs/STYLE_GUIDE.md`.
 2. Revisar el swagger vivo en `http://localhost:53400/api-docs` (puede cambiar).
 3. Para artefactos: implementar `src/app/dashboard/admin/artefactos/` y feature `src/features/admin-artifacts/` siguiendo el patrón de `admin-applications` (models/services/hooks/components/styles).
 4. Resolver el agrupamiento de versiones por branch + platform.

@@ -4,8 +4,10 @@ export function isAdmin(roles: string[]) {
     return roles.includes(ADMIN_ROLE);
 }
 
+export const CATALOG_ROLES = ["user_qa", "user_prd"];
+
 export function isCatalogUser(roles: string[]) {
-    return roles.some((role) => role.startsWith("user_"));
+    return roles.some((role) => CATALOG_ROLES.includes(role));
 }
 
 export function getHomePath(roles: string[]) {

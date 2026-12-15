@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { buildResourceApplicationCode, type AdminArtifactCreateDTO } from "../models/artifact";
-import { createAdminArtifact, fetchAdminArtifacts, uploadAdminArtifactBinary } from "../services/adminArtifactsClient";
+import { createAdminArtifact, uploadAdminArtifactBinary } from "../services/adminArtifactsClient";
 
 export type ArtifactFormStep = "idle" | "creating" | "uploading";
 
@@ -26,19 +26,14 @@ export function useAdminArtifactForm() {
     }
   };
 
-  /**
-   * Creates the artifact and, if a file is given, uploads its binary.
-   * The create endpoint does not return the artifactId, so it is resolved by looking up the new version.
-   */
+  /** Creates the artifact and, if a file is given, uploads its binary. */
   const create = async (payload: AdminArtifactCreateDTO, file?: File | null) => {
     const resourceApplicationCode = buildResourceApplicationCode(payload.applicationCode, payload.platform, payload.branch);
     setStep("creating");
     setError(null);
     let artifactId: string | undefined;
     try {
-      await createAdminArtifact(payload);
-      const artifacts = await fetchAdminArtifacts(resourceApplicationCode);
-      artifactId = artifacts.find((artifact) => artifact.version === payload.version)?.artifactId;
+      artifactId = await createAdminArtifact(payload);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo crear el artefacto");
       setStep("idle");

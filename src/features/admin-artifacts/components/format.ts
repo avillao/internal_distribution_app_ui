@@ -17,5 +17,5 @@ export function formatFileSize(bytes?: number) {
 }
 
 export function branchLabel(branch: string) {
-  return branch === "prd" || branch === "prod" ? "Prod" : branch.toUpperCase();
+  return branch === "prd" ? "Prod" : branch.toUpperCase();
 }

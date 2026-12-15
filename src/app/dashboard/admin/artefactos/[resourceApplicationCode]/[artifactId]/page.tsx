@@ -1,19 +1,26 @@
+"use client";
+
+import { Suspense } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 import ArtifactDetail from "@/features/admin-artifacts/components/ArtifactDetail";
-import { parseArtifactSearchParams, type ArtifactSearchParams } from "@/features/admin-artifacts/models/searchParams";
+import { parseArtifactSearchParams } from "@/features/admin-artifacts/models/searchParams";
 
-interface AdminArtifactPageProps {
-  params: Promise<{ resourceApplicationCode: string; artifactId: string }>;
-  searchParams: ArtifactSearchParams;
-}
-
-export default async function AdminArtifactPage({ params, searchParams }: AdminArtifactPageProps) {
-  const { resourceApplicationCode, artifactId } = await params;
-  const { uploadFailed } = await parseArtifactSearchParams(searchParams);
+function AdminArtifact() {
+  const params = useParams<{ resourceApplicationCode: string; artifactId: string }>();
+  const { uploadFailed } = parseArtifactSearchParams(useSearchParams());
   return (
     <ArtifactDetail
-      resourceApplicationCode={decodeURIComponent(resourceApplicationCode)}
-      artifactId={decodeURIComponent(artifactId)}
+      resourceApplicationCode={decodeURIComponent(params.resourceApplicationCode)}
+      artifactId={decodeURIComponent(params.artifactId)}
       uploadFailed={uploadFailed}
     />
+  );
+}
+
+export default function AdminArtifactPage() {
+  return (
+    <Suspense>
+      <AdminArtifact />
+    </Suspense>
   );
 }

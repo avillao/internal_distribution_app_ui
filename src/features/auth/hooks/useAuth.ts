@@ -25,7 +25,7 @@ export default function useAuth(): IUseAuth {
     
     const login = async (username: string, password: string, navigateTo: string) => {
         setError(undefined);
-        await logout();
+        clearSession();
 
         try{
             setIsLoading(true);
@@ -49,13 +49,22 @@ export default function useAuth(): IUseAuth {
         }
     };
 
-    const logout = async () => {
-        setIsLoading(true);
-        await authService.logout();
+    const clearSession = () => {
         setIsAuthenticated(false);
         setRoles([]);
         setSessionStatus("idle");
-        setIsLoading(false);
+    };
+
+    const logout = async () => {
+        setIsLoading(true);
+        try {
+            await authService.logout();
+        } catch {
+        } finally {
+            clearSession();
+            setIsLoading(false);
+            router.replace("/login");
+        }
     };
 
     // Loads the session from /auth/me. Called by AuthHydrator on every full page load, since the store lives in memory.
@@ -86,4 +95,4 @@ export default function useAuth(): IUseAuth {
     me
    }
 
-}
+}

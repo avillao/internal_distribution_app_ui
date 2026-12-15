@@ -82,7 +82,7 @@ Tamaños típicos: título 22-28px, subtítulo 12px, labels 11px, inputs 12px, h
 
 ## Cómo replicar
 1. Crear feature bajo `src/features/<nombre>/` con `components/`, `hooks/`, `services/`, `models/`, `styles/` (CSS Modules).
-2. Definir modelos TypeScript coincidiendo con DTOs del backend (ver `AGENTS.md`).
+2. Definir modelos TypeScript coincidiendo con DTOs del backend (ver `CLAUDE.md`).
 3. Crear cliente HTTP usando `authClient` y manejar `ResponseDTO<T>` (desempaquetar con chequeo `error`).
 4. Páginas en `src/app/...` finas, delegando a componentes feature.
 5. Aplicar estilos compactos: copiar patrones de `admin-application-form.module.css` y `admin-applications-cards.module.css`.

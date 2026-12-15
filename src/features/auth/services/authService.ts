@@ -50,6 +50,6 @@ export class AuthService {
     };
 
     async logout(){
-        //clearTokens();
+        await authClient.post('/auth/logout');
     }
 }

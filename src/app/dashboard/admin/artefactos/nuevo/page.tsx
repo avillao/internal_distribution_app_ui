@@ -1,7 +1,19 @@
-import ArtifactForm from "@/features/admin-artifacts/components/ArtifactForm";
-import { parseArtifactSearchParams, type ArtifactSearchParams } from "@/features/admin-artifacts/models/searchParams";
+"use client";
 
-export default async function NewAdminArtifactPage({ searchParams }: { searchParams: ArtifactSearchParams }) {
-  const { applicationCode, platform, branch } = await parseArtifactSearchParams(searchParams);
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import ArtifactForm from "@/features/admin-artifacts/components/ArtifactForm";
+import { parseArtifactSearchParams } from "@/features/admin-artifacts/models/searchParams";
+
+function NewAdminArtifact() {
+  const { applicationCode, platform, branch } = parseArtifactSearchParams(useSearchParams());
   return <ArtifactForm initialApplicationCode={applicationCode} initialPlatform={platform} initialBranch={branch} />;
+}
+
+export default function NewAdminArtifactPage() {
+  return (
+    <Suspense>
+      <NewAdminArtifact />
+    </Suspense>
+  );
 }
