@@ -3,7 +3,6 @@ import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useStore from "@/shared/hooks/useStore";
-import { UserClaim } from "../models/me";
 
 const authService = AuthService.prototype.getInstance();
 
@@ -19,6 +18,7 @@ export default function useAuth(): IUseAuth {
     const setIsAuthenticated = useStore((state) => state.setIsAuthenticated );
     const setRoles = useStore((state) => state.setRoles);
     const setUserData = useStore((state) => state.setUserData);
+    const setSessionStatus = useStore((state) => state.setSessionStatus);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | undefined>(undefined)
     const router = useRouter();
@@ -35,7 +35,7 @@ export default function useAuth(): IUseAuth {
         } catch(err){
             let msg: string;
             if(err instanceof AxiosError){
-                msg = err.response?.data?.message;
+                msg = err.response?.data?.message ?? "No se pudo iniciar sesión";
             }else if(err instanceof Error){
                 msg = err?.message;
             }else{
@@ -54,16 +54,28 @@ export default function useAuth(): IUseAuth {
         await authService.logout();
         setIsAuthenticated(false);
         setRoles([]);
+        setSessionStatus("idle");
         setIsLoading(false);
     };
 
+    // Loads the session from /auth/me. Called by AuthHydrator on every full page load, since the store lives in memory.
     const me = async () => {
+        if (useStore.getState().sessionStatus === "loading") return;
         setIsLoading(true);
-        const user = await authService.me();
-        setIsLoading(false);
-        console.log("finalizado me()")
-        setUserData(user.name, user.username, user.email);
-        setRoles(user.roles);
+        setSessionStatus("loading");
+        try {
+            const user = await authService.me();
+            setUserData(user.name, user.username, user.email);
+            setRoles(user.roles ?? []);
+            setIsAuthenticated(true);
+            setSessionStatus("ready");
+        } catch {
+            setIsAuthenticated(false);
+            setRoles([]);
+            setSessionStatus("error");
+        } finally {
+            setIsLoading(false);
+        }
     }
 
    return {
@@ -74,4 +86,4 @@ export default function useAuth(): IUseAuth {
     me
    }
 
-}
+}

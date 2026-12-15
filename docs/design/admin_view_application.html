@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Architectural Curator | Technical Registry</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "background": "#f9f9f9",
+              "on-tertiary-container": "#a92e4a",
+              "on-surface": "#1a1c1c",
+              "on-surface-variant": "#43493a",
+              "on-primary-fixed": "#102000",
+              "on-error": "#ffffff",
+              "surface-bright": "#f9f9f9",
+              "on-primary": "#ffffff",
+              "error": "#ba1a1a",
+              "on-tertiary-fixed-variant": "#8a1536",
+              "surface-container-low": "#f3f3f4",
+              "inverse-on-surface": "#f0f1f1",
+              "on-secondary-container": "#775802",
+              "tertiary-fixed": "#ffd9dd",
+              "surface-dim": "#dadada",
+              "inverse-primary": "#a3d664",
+              "on-secondary": "#ffffff",
+              "primary-container": "#b2e672",
+              "on-tertiary-fixed": "#400012",
+              "inverse-surface": "#2f3131",
+              "on-background": "#1a1c1c",
+              "primary-fixed-dim": "#a3d664",
+              "surface": "#f9f9f9",
+              "secondary": "#785903",
+              "primary": "#406900",
+              "surface-container-lowest": "#ffffff",
+              "tertiary": "#ab304c",
+              "on-primary-fixed-variant": "#2f4f00",
+              "surface-variant": "#e2e2e2",
+              "on-error-container": "#93000a",
+              "surface-container": "#eeeeee",
+              "on-secondary-fixed-variant": "#5b4300",
+              "surface-container-highest": "#e2e2e2",
+              "surface-container-high": "#e8e8e8",
+              "secondary-fixed-dim": "#eac167",
+              "tertiary-fixed-dim": "#ffb2bb",
+              "outline-variant": "#c3c9b5",
+              "outline": "#737968",
+              "on-tertiary": "#ffffff",
+              "secondary-fixed": "#ffdf9e",
+              "primary-fixed": "#bef37d",
+              "on-secondary-fixed": "#261a00",
+              "secondary-container": "#fcd276",
+              "error-container": "#ffdad6",
+              "tertiary-container": "#ffc9cf",
+              "surface-tint": "#406900",
+              "on-primary-container": "#3f6700"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f9f9f9;
+      }
+      .font-headline { font-family: 'Manrope', sans-serif; }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- TopNavBar Shell -->
+<nav class="fixed top-0 w-full z-50 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md shadow-sm dark:shadow-none border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center px-6 h-16 w-full">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tighter text-zinc-900 dark:text-zinc-50 font-['Manrope']">Architectural Curator</span>
+<div class="hidden md:flex gap-6 items-center">
+<span class="text-zinc-500 dark:text-zinc-400 font-medium font-['Manrope'] hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors px-3 py-1 rounded-lg cursor-pointer">Registry</span>
+<span class="text-lime-600 dark:text-lime-400 font-semibold font-['Manrope'] px-3 py-1 rounded-lg">App Details</span>
+<span class="text-zinc-500 dark:text-zinc-400 font-medium font-['Manrope'] hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors px-3 py-1 rounded-lg cursor-pointer">Analytics</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden sm:block">
+<input class="bg-surface-container-low border-none rounded-full px-4 py-2 text-sm focus:ring-2 focus:ring-primary w-64 transition-all" placeholder="Search registry..." type="text"/>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant p-2 hover:bg-zinc-100 rounded-full transition-all active:scale-95">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant p-2 hover:bg-zinc-100 rounded-full transition-all active:scale-95">settings</button>
+<div class="h-8 w-8 rounded-full overflow-hidden border border-zinc-200">
+<img alt="User profile" class="w-full h-full object-cover" data-alt="close-up portrait of a professional male developer with soft studio lighting and neutral background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtwhpjXl9-pmIE7SbZVo5HvmPC1Jr6l3I26kiGACp--1GWemieNGo1_bQm_x78gXIf_2_VUCtilCgODoPinu2G_TdyiXp9UC07OqED7CGNQBOxszAY9Gt7yY6sH6uiHGyLXZqGhAlldexaqEzQWz278b5I5qrKmljoTXb4cXZx7M5UqrQ4VVbtHLpBaZ66rzi5YjkYPlz8Ie6-wYJHPcUeA7L6TXgvllKZ65gDIKmKDq4t28kp5yVPiPeQbj4RQLC0AJm-I-K-DvnZ"/>
+</div>
+</div>
+</nav>
+<!-- SideNavBar Shell -->
+<aside class="h-screen w-64 fixed left-0 top-0 pt-20 bg-zinc-50 dark:bg-zinc-900 flex flex-col gap-2 p-4 transition-all duration-300 ease-in-out border-r border-zinc-100 dark:border-zinc-800 hidden md:flex">
+<div class="mb-6 px-4">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 bg-primary-container rounded-xl flex items-center justify-center text-primary font-black">TP</div>
+<div>
+<h3 class="text-lg font-black text-zinc-900 dark:text-zinc-100 font-headline leading-none">Technical Pop</h3>
+<p class="text-[10px] uppercase tracking-widest text-zinc-400 mt-1">v2.4.0</p>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 text-zinc-500 dark:text-zinc-400 hover:text-lime-600 hover:bg-zinc-100 group" href="#">
+<span class="material-symbols-outlined">apps</span>
+<span class="font-['Manrope'] text-sm font-medium">App Management</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 text-zinc-900 dark:text-zinc-50 border-r-4 border-lime-400 bg-white dark:bg-zinc-800 shadow-sm" href="#">
+<span class="material-symbols-outlined text-primary">terminal</span>
+<span class="font-['Manrope'] text-sm font-semibold">Release Console</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 text-zinc-500 dark:text-zinc-400 hover:text-lime-600 hover:bg-zinc-100" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-['Manrope'] text-sm font-medium">Audit Logs</span>
+</a>
+</div>
+<div class="mt-auto p-4">
+<button class="w-full py-3 bg-gradient-to-br from-primary to-primary-container text-white font-headline font-bold rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-transform">
+                Submit New App
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 pt-24 pb-16 px-6 lg:px-12 max-w-7xl mx-auto">
+<!-- App Hero Section -->
+<header class="flex flex-col md:flex-row items-start md:items-center gap-8 mb-12">
+<div class="w-32 h-32 rounded-3xl bg-surface-container-lowest p-1 shadow-sm overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover rounded-2xl" data-alt="abstract geometric composition with flowing lime green and deep teal shapes representing technical architecture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTQwtONpTD2J57QvmsuNF-gvsktCHMur_6j7LiHis7-mincXWNSR7dcsJEFCRQXYqZj9Bfu35v2P0z1-M-9BnS6HZopm55fHhUaKA8HHbUlkzjQbXU8qt31GpwizfKsbLih_Gg6tXqINRWgIxaaZEn4sfD_94RAJkLP4yawtRwhGOGSFiCi3FYZdjtWUc8JA_QJKlNL_9Vcsc5SDcNAIafCbMiXTQvnMZOaaIG4jNQV54mGDazacF949SaSMqi38polJZoKodN16Ja"/>
+</div>
+<div class="flex-grow">
+<div class="flex flex-wrap items-center gap-3 mb-2">
+<h1 class="text-4xl font-extrabold tracking-tighter font-headline text-on-surface">InventoryNexus Pro</h1>
+<span class="px-3 py-1 bg-primary-container text-on-primary-container text-xs font-bold rounded-full">ACTIVE</span>
+</div>
+<p class="text-on-surface-variant text-lg max-w-2xl font-body leading-relaxed">
+                    A mission-critical enterprise inventory synchronization engine designed for high-availability multi-cloud environments. Optimized for sub-second latency in stock reconciliation.
+                </p>
+<div class="flex gap-4 mt-6">
+<button class="flex items-center gap-2 px-6 py-2.5 bg-on-surface text-white rounded-xl font-headline font-bold hover:bg-opacity-90 transition-all">
+<span class="material-symbols-outlined text-sm">rocket_launch</span>
+                        Deploy Version
+                    </button>
+<button class="flex items-center gap-2 px-6 py-2.5 border-2 border-outline-variant/30 text-on-surface rounded-xl font-headline font-bold hover:bg-zinc-50 transition-all">
+<span class="material-symbols-outlined text-sm">visibility</span>
+                        View Logs
+                    </button>
+</div>
+</div>
+</header>
+<!-- Environment Cards Bento Grid -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+<!-- DEV CARD -->
+<div class="bg-surface-container-lowest rounded-3xl p-6 relative overflow-hidden group shadow-sm transition-all hover:translate-y-[-4px]">
+<div class="absolute top-0 right-0 w-24 h-24 bg-primary-container/20 rounded-bl-full -mr-8 -mt-8 transition-all group-hover:scale-110"></div>
+<div class="flex items-center gap-2 mb-8">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<span class="text-xs font-bold tracking-widest text-on-surface-variant uppercase">Development</span>
+</div>
+<div class="space-y-4">
+<div>
+<p class="text-sm text-on-surface-variant font-medium">Stable Version</p>
+<p class="text-3xl font-black font-headline text-primary">v2.5.4-RC</p>
+</div>
+<div class="flex justify-between border-t border-zinc-50 pt-4">
+<span class="text-[11px] font-bold text-zinc-400 uppercase tracking-tighter">Build ID</span>
+<span class="text-xs font-mono font-bold text-on-surface bg-zinc-50 px-2 py-0.5 rounded">#88219-LIME</span>
+</div>
+<div class="flex justify-between">
+<span class="text-[11px] font-bold text-zinc-400 uppercase tracking-tighter">Last Deploy</span>
+<span class="text-[11px] font-semibold text-on-surface">2 mins ago</span>
+</div>
+</div>
+</div>
+<!-- TEST CARD -->
+<div class="bg-surface-container-lowest rounded-3xl p-6 relative overflow-hidden group shadow-sm transition-all hover:translate-y-[-4px]">
+<div class="absolute top-0 right-0 w-24 h-24 bg-secondary-container/20 rounded-bl-full -mr-8 -mt-8 transition-all group-hover:scale-110"></div>
+<div class="flex items-center gap-2 mb-8">
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<span class="text-xs font-bold tracking-widest text-on-surface-variant uppercase">Staging / Test</span>
+</div>
+<div class="space-y-4">
+<div>
+<p class="text-sm text-on-surface-variant font-medium">Validated Version</p>
+<p class="text-3xl font-black font-headline text-secondary">v2.4.9-Stable</p>
+</div>
+<div class="flex justify-between border-t border-zinc-50 pt-4">
+<span class="text-[11px] font-bold text-zinc-400 uppercase tracking-tighter">Build ID</span>
+<span class="text-xs font-mono font-bold text-on-surface bg-zinc-50 px-2 py-0.5 rounded">#88012-AMBER</span>
+</div>
+<div class="flex justify-between">
+<span class="text-[11px] font-bold text-zinc-400 uppercase tracking-tighter">Last Deploy</span>
+<span class="text-[11px] font-semibold text-on-surface">4 hours ago</span>
+</div>
+</div>
+</div>
+<!-- PROD CARD -->
+<div class="bg-surface-container-lowest rounded-3xl p-6 relative overflow-hidden group shadow-sm transition-all hover:translate-y-[-4px]">
+<div class="absolute top-0 right-0 w-24 h-24 bg-tertiary-container/20 rounded-bl-full -mr-8 -mt-8 transition-all group-hover:scale-110"></div>
+<div class="flex items-center gap-2 mb-8">
+<div class="w-2 h-2 rounded-full bg-tertiary"></div>
+<span class="text-xs font-bold tracking-widest text-on-surface-variant uppercase">Production</span>
+</div>
+<div class="space-y-4">
+<div>
+<p class="text-sm text-on-surface-variant font-medium">Live Traffic</p>
+<p class="text-3xl font-black font-headline text-tertiary">v2.4.0-GA</p>
+</div>
+<div class="flex justify-between border-t border-zinc-50 pt-4">
+<span class="text-[11px] font-bold text-zinc-400 uppercase tracking-tighter">Build ID</span>
+<span class="text-xs font-mono font-bold text-on-surface bg-zinc-50 px-2 py-0.5 rounded">#87554-CORAL</span>
+</div>
+<div class="flex justify-between">
+<span class="text-[11px] font-bold text-zinc-400 uppercase tracking-tighter">Last Deploy</span>
+<span class="text-[11px] font-semibold text-on-surface">12 days ago</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Content Area: Sidebar + Table -->
+<div class="flex flex-col lg:flex-row gap-8">
+<!-- Version History Table -->
+<div class="flex-grow order-2 lg:order-1">
+<div class="bg-surface-container-lowest rounded-3xl p-8 shadow-sm">
+<div class="flex justify-between items-center mb-8">
+<h2 class="text-2xl font-extrabold font-headline tracking-tight">Recent Deployments</h2>
+<button class="text-primary font-bold text-sm flex items-center gap-1 hover:underline">
+                            Export History
+                            <span class="material-symbols-outlined text-sm">download</span>
+</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="text-[10px] uppercase tracking-widest text-zinc-400 border-b border-zinc-100">
+<th class="pb-4 font-bold">Version Tag</th>
+<th class="pb-4 font-bold">Build Artifact</th>
+<th class="pb-4 font-bold">Deployment Date</th>
+<th class="pb-4 font-bold text-right">Environment</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-zinc-50">
+<tr class="group hover:bg-zinc-50/50 transition-colors">
+<td class="py-5 font-bold font-headline">v2.5.4-RC</td>
+<td class="py-5 text-sm font-mono text-on-surface-variant">nexus-sha-88219</td>
+<td class="py-5 text-sm text-on-surface-variant">Oct 24, 2023 · 14:30</td>
+<td class="py-5 text-right">
+<span class="px-2 py-1 bg-primary-container/30 text-on-primary-container text-[10px] font-black rounded-md">DEV</span>
+</td>
+</tr>
+<tr class="group hover:bg-zinc-50/50 transition-colors">
+<td class="py-5 font-bold font-headline">v2.5.3-BETA</td>
+<td class="py-5 text-sm font-mono text-on-surface-variant">nexus-sha-88210</td>
+<td class="py-5 text-sm text-on-surface-variant">Oct 23, 2023 · 09:12</td>
+<td class="py-5 text-right">
+<span class="px-2 py-1 bg-primary-container/30 text-on-primary-container text-[10px] font-black rounded-md">DEV</span>
+</td>
+</tr>
+<tr class="group hover:bg-zinc-50/50 transition-colors">
+<td class="py-5 font-bold font-headline">v2.4.9-STABLE</td>
+<td class="py-5 text-sm font-mono text-on-surface-variant">nexus-sha-88012</td>
+<td class="py-5 text-sm text-on-surface-variant">Oct 21, 2023 · 11:45</td>
+<td class="py-5 text-right">
+<span class="px-2 py-1 bg-secondary-container/30 text-on-secondary-container text-[10px] font-black rounded-md">TEST</span>
+</td>
+</tr>
+<tr class="group hover:bg-zinc-50/50 transition-colors">
+<td class="py-5 font-bold font-headline">v2.4.0-GA</td>
+<td class="py-5 text-sm font-mono text-on-surface-variant">nexus-sha-87554</td>
+<td class="py-5 text-sm text-on-surface-variant">Oct 12, 2023 · 16:20</td>
+<td class="py-5 text-right">
+<span class="px-2 py-1 bg-tertiary-container/30 text-on-tertiary-container text-[10px] font-black rounded-md">PROD</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Technical Metadata Sidebar -->
+<aside class="w-full lg:w-80 order-1 lg:order-2 flex flex-col gap-6">
+<div class="bg-surface-container-low rounded-3xl p-6">
+<h3 class="text-xs font-black uppercase tracking-widest text-zinc-400 mb-6">Technical Metadata</h3>
+<div class="space-y-6">
+<div class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary bg-primary-container/20 p-2 rounded-xl">person</span>
+<div>
+<p class="text-[10px] uppercase font-bold text-zinc-400 leading-none mb-1">Owner</p>
+<p class="text-sm font-bold text-on-surface">Engineering Architecture Team</p>
+</div>
+</div>
+<div class="flex items-start gap-4">
+<span class="material-symbols-outlined text-secondary bg-secondary-container/20 p-2 rounded-xl">hub</span>
+<div>
+<p class="text-[10px] uppercase font-bold text-zinc-400 leading-none mb-1">Department</p>
+<p class="text-sm font-bold text-on-surface">Logistics Systems</p>
+</div>
+</div>
+<div class="flex items-start gap-4">
+<span class="material-symbols-outlined text-tertiary bg-tertiary-container/20 p-2 rounded-xl">code</span>
+<div>
+<p class="text-[10px] uppercase font-bold text-zinc-400 leading-none mb-1">Language Stack</p>
+<p class="text-sm font-bold text-on-surface">Go 1.21 / TypeScript</p>
+</div>
+</div>
+<div class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary bg-primary-container/20 p-2 rounded-xl">cloud_done</span>
+<div>
+<p class="text-[10px] uppercase font-bold text-zinc-400 leading-none mb-1">Infrastructure</p>
+<p class="text-sm font-bold text-on-surface">Kubernetes (AWS EKS)</p>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-3xl p-6 shadow-sm border border-zinc-100">
+<h3 class="text-xs font-black uppercase tracking-widest text-zinc-400 mb-4">Uptime &amp; Health</h3>
+<div class="flex items-end gap-1 h-12 mb-4">
+<div class="w-full bg-primary-container h-8 rounded-sm"></div>
+<div class="w-full bg-primary-container h-10 rounded-sm"></div>
+<div class="w-full bg-primary-container h-12 rounded-sm"></div>
+<div class="w-full bg-primary-container h-11 rounded-sm"></div>
+<div class="w-full bg-tertiary-container h-6 rounded-sm"></div>
+<div class="w-full bg-primary-container h-12 rounded-sm"></div>
+<div class="w-full bg-primary-container h-12 rounded-sm"></div>
+<div class="w-full bg-primary-container h-12 rounded-sm"></div>
+</div>
+<div class="flex justify-between items-center">
+<span class="text-2xl font-black font-headline text-primary">99.98%</span>
+<span class="text-[10px] font-bold text-on-surface-variant">Last 30 Days</span>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<!-- Footer Shell -->
+<footer class="fixed bottom-0 w-full h-8 z-40 bg-zinc-50/50 dark:bg-zinc-900/50 border-t border-zinc-100 dark:border-zinc-800 flex justify-between items-center px-6">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-1.5">
+<div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+<span class="font-['Inter'] text-[11px] uppercase tracking-widest text-zinc-500">System Status: Healthy</span>
+</div>
+<span class="font-['Inter'] text-[11px] uppercase tracking-widest text-zinc-300">|</span>
+<span class="font-['Inter'] text-[11px] uppercase tracking-widest text-zinc-500">Environment: Production</span>
+</div>
+<div class="flex gap-6">
+<a class="font-['Inter'] text-[11px] uppercase tracking-widest text-zinc-400 hover:text-zinc-900 transition-colors" href="#">Documentation</a>
+<a class="font-['Inter'] text-[11px] uppercase tracking-widest text-zinc-400 hover:text-zinc-900 transition-colors" href="#">API Status</a>
+<a class="font-['Inter'] text-[11px] uppercase tracking-widest text-zinc-400 hover:text-zinc-900 transition-colors" href="#">Support</a>
+</div>
+</footer>
+</body></html>

@@ -52,6 +52,11 @@ export default function ApplicationDetail({ application }: { application: Catalo
         setArtifactError(undefined);
         setSelectedArtifact(null);
         if (!application.applicationCode) return;
+        if (!platform || !branch) {
+            setArtifactError("Esta aplicación aún no tiene versiones publicadas");
+            setLoadingArtifact(false);
+            return;
+        }
         const permissionBranch = branchToPermission(branch);
         if (!hasApplicationPermission(roles, application.applicationCode, permissionBranch)) {
             setArtifactError("No tienes permisos para consultar este artefacto");

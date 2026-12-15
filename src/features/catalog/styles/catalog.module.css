@@ -1,5 +1,4 @@
 .catalogPage {
-    min-height: calc(100vh - 64px);
     padding: 54px clamp(22px, 5vw, 72px) 48px;
     color: #252824;
     background: #f8f9f6;

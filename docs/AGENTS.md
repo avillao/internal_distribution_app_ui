@@ -26,7 +26,7 @@ There are zero test files and no test framework installed. Do not run `npm test`
 - **`src/app/`** — Next.js App Router pages (thin routing layer, delegates to features)
 - **`src/features/`** — Feature modules (components + hooks + services + models + validators + styles). Currently only `auth`.
 - **`src/shared/`** — Cross-cutting: API clients, hooks, components, enums, global styles
-- **`src/proxy.ts`** — Dead code. Exports a middleware-style function but is not wired as Next.js middleware (`middleware.ts` does not exist at root). Do not import or modify it.
+- **`src/proxy.ts`** — Active Next.js 16 proxy (the new name for `middleware.ts`; the build lists it as "Proxy (Middleware)"). Redirects `/dashboard/*` to `/login` when there is no `access_token` cookie.
 - **Path alias:** `@/*` maps to `./src/*`
 
 ## Functional context
@@ -78,8 +78,8 @@ When implementing domain features, preserve the distinction between the applicat
 1. Login sends `application/x-www-form-urlencoded` to `/auth/login` on the backend
 2. Response includes `access_token` (JWT) and `refresh_token`
 3. Tokens stored in `access_token` and `refresh_token` cookie used for server-side checks
-4. `AuthHydrator` component decodes JWT and hydrates Zustand store with roles from `resource_access["internal_distribution_app"].roles`
-5. Admin roles -> `/dashboard/admin`; `user_*` roles -> `/dashboard/catalogo`
+4. `AuthHydrator` (in `dashboard/layout.tsx`) calls `GET /auth/me` on every full page load and stores user + roles in Zustand (`sessionStatus`: idle → loading → ready | error). Dashboard content renders only when `ready`; `error` redirects to `/login`.
+5. `/dashboard` redirects by role: `admin` -> `/dashboard/admin`; `user_*` -> `/dashboard/catalogo`. `AdminDashboardShell` guards `/dashboard/admin/*` and `/dashboard/catalogo/*` by role.
 
 ## CSS approach
 
@@ -92,9 +92,8 @@ When implementing domain features, preserve the distinction between the applicat
 ## Known issues (verified)
 
 - **`tokenStorage.ts` `clearTokens()`** calls `cookieStore.delete()` which is a Next.js server API - crashes on client side. Only reachable via `authService.logout()`.
-- **`catalogo/page.tsx` inverted redirect** - redirects users who DO have `user_*` roles (opposite of the server-side logic in `dashboard/page.tsx`).
 - **`httpClient.ts` has a commented-out 401 interceptor** - auto-refresh is planned but not implemented.
-- **`AuthHydrator` re-render risk** - `useEffect` dependencies may cause infinite loops since `setRoles` creates new array references.
+- **No logout** - `authService.logout()` is empty and the BFF exposes no logout endpoint; the profile button in the header does nothing.
 
 ## Conventions
 

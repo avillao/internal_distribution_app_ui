@@ -1,25 +1,40 @@
 "use client";
 
+import useAuth from "@/features/auth/hooks/useAuth";
 import useStore from "@/shared/hooks/useStore";
-import { useEffect } from "react"
+import Styles from "@/shared/styles/dashboard/session.module.css";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
+/**
+ * Restores the session (user + roles) from /auth/me. The store is in memory, so this runs after every
+ * full page load; children render only once roles are known, which keeps role-based UI and guards consistent.
+ */
 export default function AuthHydrator({
   children,
 }: {
   children: React.ReactNode
 }) {
-    const isAuthenticated = useStore((state)=>state.isAuthenticated);
-    const roles = useStore((state)=>state.roles);
-    const setIsAuthenticated = useStore((state)=>state.setIsAuthenticated);
-    const setRoles = useStore((state)=>state.setRoles);
+    const sessionStatus = useStore((state) => state.sessionStatus);
+    const { me } = useAuth();
+    const router = useRouter();
 
     useEffect(() => {
-      if (!isAuthenticated || roles.length === 0) {
-        setIsAuthenticated(true);
-        setRoles([]);
-      }
-    }, [isAuthenticated, roles.length, setIsAuthenticated, setRoles]);
-  
+        if (sessionStatus === "idle") me();
+    }, [sessionStatus]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <>{children}</>
+    useEffect(() => {
+        if (sessionStatus === "error") router.replace("/login");
+    }, [sessionStatus, router]);
+
+    if (sessionStatus !== "ready") {
+        return (
+            <div className={Styles.sessionState} role="status">
+                <i className="bi bi-arrow-repeat" aria-hidden="true"></i>
+                <span>{sessionStatus === "error" ? "Sesión no válida, redirigiendo..." : "Cargando sesión..."}</span>
+            </div>
+        );
+    }
+
+    return <>{children}</>
 }

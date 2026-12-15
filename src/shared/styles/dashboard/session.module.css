@@ -1,0 +1,12 @@
+.sessionState {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 16px;
+  background: #f8f9f6;
+  color: #737c70;
+  font-family: var(--font-inter), 'Inter', sans-serif;
+  font-size: 12px;
+}

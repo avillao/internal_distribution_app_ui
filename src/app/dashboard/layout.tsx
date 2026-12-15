@@ -7,13 +7,16 @@ export default function DashboardLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-    return (<>
-        {/* <AuthHydrator> */}
-            <DashboardHeader />
+    return (
+      <div style={{ display: "flex", flexDirection: "column", minHeight: "100dvh" }}>
+        <DashboardHeader />
+        <div style={{ display: "flex", flex: "1 1 auto", alignItems: "stretch" }}>
+          <AuthHydrator>
             <AdminDashboardShell>
-                {children}
+              {children}
             </AdminDashboardShell>
-        {/* </AuthHydrator> */}
-        </>
+          </AuthHydrator>
+        </div>
+      </div>
     )
 }

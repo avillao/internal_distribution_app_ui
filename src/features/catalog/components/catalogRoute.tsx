@@ -5,24 +5,17 @@ import CatalogView from "./catalogView";
 import { fetchApplications } from "../services/catalogClient";
 import type { Application } from "../models/catalog";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { getAccessibleApplicationCodes } from "@/shared/utils/roles";
 
 export default function CatalogRoute() {
     const roles = useStore((state) => state.roles);
-    const isAuthenticated = useStore((state) => state.isAuthenticated);
-    const router = useRouter();
     const [applications, setApplications] = useState<Application[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string>();
 
     useEffect(() => {
-        if (isAuthenticated && !roles.some((role) => role.startsWith("user_"))) {
-            router.replace("/dashboard");
-        }
-    }, [isAuthenticated, roles, router]);
-
-    useEffect(() => {
+        setIsLoading(true);
+        setError(undefined);
         fetchApplications()
             .then((allApplications) => {
                 const accessibleCodes = getAccessibleApplicationCodes(roles);
@@ -40,4 +33,4 @@ export default function CatalogRoute() {
     if (isLoading) return <div>Cargando catálogo...</div>;
     if (error) return <div>{error}</div>;
     return <CatalogView applications={applications} />;
-}
+}

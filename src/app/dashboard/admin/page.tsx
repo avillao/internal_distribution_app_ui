@@ -1,22 +1,6 @@
-"use client";
-
-import useStore from "@/shared/hooks/useStore";
 import { redirect } from "next/navigation";
-import { useEffect } from "react";
 
+// The admin area has no landing page yet; applications is its main section. Role guard lives in AdminDashboardShell.
 export default function DashBoardAdmin () {
-    const roles = useStore((state)=>state.roles);
-    const isAuthenticated = useStore((state)=>state.isAuthenticated);
-
-    useEffect(()=>{
-        if (isAuthenticated && !roles.includes("admin")){
-            redirect("/dashboard");
-        }
-    }, [isAuthenticated, roles])
-
-    return ( 
-        <div>
-            Admin
-        </div>
-    )
+    redirect("/dashboard/admin/aplicaciones");
 }
